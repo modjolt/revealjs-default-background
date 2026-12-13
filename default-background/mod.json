@@ -1,0 +1,59 @@
+{
+  "apexMod": 2,
+  "minEngine": "0.1.0",
+  "madeWith": "0.3.0-rc.23",
+  "id": "default-background",
+  "title": "Give every reveal.js slide a default background from the .slides element",
+  "author": "ModJolt",
+  "app": "hakimel/reveal.js",
+  "upstream": "https://github.com/hakimel/reveal.js.git",
+  "base": {
+    "ref": "6.0.2",
+    "sha": "75dff6f515d2d08df0c32cf2b7328b89425c6f25"
+  },
+  "requires": [],
+  "checks": [
+    {
+      "name": "slides-default-background",
+      "run": "node \"$MODJOLT_CHECKS/bg.mjs\" defaults"
+    },
+    {
+      "name": "stock-unchanged",
+      "run": "node \"$MODJOLT_CHECKS/bg.mjs\" unchanged"
+    }
+  ],
+  "files": [
+    "js/controllers/backgrounds.js",
+    "js/controllers/slidecontent.js",
+    "test/test-default-backgrounds.html"
+  ],
+  "guards": [
+    "stock-unchanged"
+  ],
+  "evidence": {
+    "state": "verified",
+    "proven": [
+      "slides-default-background"
+    ],
+    "guards": [
+      "stock-unchanged"
+    ],
+    "on": {
+      "version": "6.0.2",
+      "commit": "75dff6f515d2d08df0c32cf2b7328b89425c6f25",
+      "os": "darwin-arm64",
+      "node": "22.22.1",
+      "date": "2026-12-12"
+    }
+  },
+  "setup": {
+    "install": "npm ci",
+    "test": "CI=true PUPPETEER_EXECUTABLE_PATH=\"$CHROME\" node scripts/test.js",
+    "hints": [
+      "package.json has a build script (tsc && vite build && vite build -c vite.config.styles.ts && ). If the app must be built before it runs: modjolt config build \"npm run build\""
+    ],
+    "run": "node_modules/.bin/vite build --emptyOutDir false --logLevel warn && node scripts/add-banner.js dist/reveal.js && node_modules/.bin/vite --host 127.0.0.1 --port 47231 --strictPort",
+    "build": "node_modules/.bin/vite build --outDir \"$MODJOLT_BUILD/app\" --logLevel warn"
+  },
+  "hash": "9a32183675205e2ce8a662785314d83b7a21e98ebf7092b483eaf8b92adbaad5"
+}

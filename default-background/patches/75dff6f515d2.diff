@@ -1,0 +1,244 @@
+diff --git a/js/controllers/backgrounds.js b/js/controllers/backgrounds.js
+index 7f99b5b98865ebc5025f7ec37e13a5e7e170ce13..bfbd76f654667124a242b785a8d09bd611795616 100644
+--- a/js/controllers/backgrounds.js
++++ b/js/controllers/backgrounds.js
+@@ -1,6 +1,16 @@
+ import { queryAll } from '../utils/util'
+ import { colorToRgb, colorBrightness } from '../utils/color'
+ 
++// Attributes that give a slide a background of its own
++const BACKGROUND_SOURCE_ATTRIBUTES = [
++	'data-background',
++	'data-background-color',
++	'data-background-gradient',
++	'data-background-image',
++	'data-background-video',
++	'data-background-iframe'
++];
++
+ /**
+  * Creates and updates slide backgrounds.
+  */
+@@ -116,17 +126,17 @@ export default class Backgrounds {
+ 			contentElement = slide.slideBackgroundContentElement;
+ 
+ 		const data = {
+-			background: slide.getAttribute( 'data-background' ),
+-			backgroundSize: slide.getAttribute( 'data-background-size' ),
+-			backgroundImage: slide.getAttribute( 'data-background-image' ),
+-			backgroundVideo: slide.getAttribute( 'data-background-video' ),
+-			backgroundIframe: slide.getAttribute( 'data-background-iframe' ),
+-			backgroundColor: slide.getAttribute( 'data-background-color' ),
+-			backgroundGradient: slide.getAttribute( 'data-background-gradient' ),
+-			backgroundRepeat: slide.getAttribute( 'data-background-repeat' ),
+-			backgroundPosition: slide.getAttribute( 'data-background-position' ),
+-			backgroundTransition: slide.getAttribute( 'data-background-transition' ),
+-			backgroundOpacity: slide.getAttribute( 'data-background-opacity' ),
++			background: this.getAttribute( slide, 'data-background' ),
++			backgroundSize: this.getAttribute( slide, 'data-background-size' ),
++			backgroundImage: this.getAttribute( slide, 'data-background-image' ),
++			backgroundVideo: this.getAttribute( slide, 'data-background-video' ),
++			backgroundIframe: this.getAttribute( slide, 'data-background-iframe' ),
++			backgroundColor: this.getAttribute( slide, 'data-background-color' ),
++			backgroundGradient: this.getAttribute( slide, 'data-background-gradient' ),
++			backgroundRepeat: this.getAttribute( slide, 'data-background-repeat' ),
++			backgroundPosition: this.getAttribute( slide, 'data-background-position' ),
++			backgroundTransition: this.getAttribute( slide, 'data-background-transition' ),
++			backgroundOpacity: this.getAttribute( slide, 'data-background-opacity' ),
+ 		};
+ 
+ 		const dataPreload = slide.hasAttribute( 'data-preload' );
+@@ -152,7 +162,7 @@ export default class Backgrounds {
+ 		if( data.background ) {
+ 			// Auto-wrap image urls in url(...)
+ 			if( /^(http|file|\/\/)/gi.test( data.background ) || /\.(svg|png|jpg|jpeg|gif|bmp|webp)([?#\s]|$)/gi.test( data.background ) ) {
+-				slide.setAttribute( 'data-background-image', data.background );
++				this.getAttributeElement( slide, 'data-background' ).setAttribute( 'data-background-image', data.background );
+ 			}
+ 			else {
+ 				element.style.background = data.background;
+@@ -198,6 +208,46 @@ export default class Backgrounds {
+ 
+ 	}
+ 
++	/**
++	 * Background attributes on the .slides element are defaults for
++	 * every slide that has no background of its own. Returns the
++	 * element that the given background attribute should be read
++	 * from for this slide: the slide itself, or the .slides element.
++	 *
++	 * @param {HTMLElement} slide
++	 * @param {string} name e.g. 'data-background-color'
++	 * @return {HTMLElement}
++	 */
++	getAttributeElement( slide, name ) {
++
++		const slides = this.Reveal.getSlidesElement();
++
++		if( slides && slide !== slides && !slide.hasAttribute( name ) &&
++			// Vertical stacks get their background from their slides
++			!slide.querySelector( 'section' ) &&
++			!BACKGROUND_SOURCE_ATTRIBUTES.some( a => slide.hasAttribute( a ) ) &&
++			BACKGROUND_SOURCE_ATTRIBUTES.some( a => slides.hasAttribute( a ) ) ) {
++			return slides;
++		}
++
++		return slide;
++
++	}
++
++	/**
++	 * Reads a background attribute of the given slide, falling back
++	 * to the default on the .slides element.
++	 *
++	 * @param {HTMLElement} slide
++	 * @param {string} name
++	 * @return {string|null}
++	 */
++	getAttribute( slide, name ) {
++
++		return this.getAttributeElement( slide, name ).getAttribute( name );
++
++	}
++
+ 	/**
+ 	 * Returns a class name that can be applied to a slide to indicate
+ 	 * if it has a light or dark background.
+@@ -213,7 +263,7 @@ export default class Backgrounds {
+ 		// If this slide has a background color, we add a class that
+ 		// signals if it is light or dark. If the slide has no background
+ 		// color, no class will be added
+-		let contrastColor = slide.getAttribute( 'data-background-color' );
++		let contrastColor = this.getAttribute( slide, 'data-background-color' );
+ 
+ 		// If no bg color was found, or it cannot be converted by colorToRgb, check the computed background
+ 		if( !contrastColor || !colorToRgb( contrastColor ) ) {
+diff --git a/js/controllers/slidecontent.js b/js/controllers/slidecontent.js
+index 778754d2f0289e64ac8355c4a1ad71e978a65d00..7311ab44fe836758a3837bb9c740821d9ba09bd7 100644
+--- a/js/controllers/slidecontent.js
++++ b/js/controllers/slidecontent.js
+@@ -136,16 +136,17 @@ export default class SlideContent {
+ 			background.style.display = 'block';
+ 
+ 			let backgroundContent = slide.slideBackgroundContentElement;
+-			let backgroundIframe = slide.getAttribute( 'data-background-iframe' );
++			let backgrounds = this.Reveal.backgrounds;
++			let backgroundIframe = backgrounds.getAttribute( slide, 'data-background-iframe' );
+ 
+ 			// If the background contains media, load it
+ 			if( background.hasAttribute( 'data-loaded' ) === false ) {
+ 				background.setAttribute( 'data-loaded', 'true' );
+ 
+-				let backgroundImage = slide.getAttribute( 'data-background-image' ),
+-					backgroundVideo = slide.getAttribute( 'data-background-video' ),
+-					backgroundVideoLoop = slide.hasAttribute( 'data-background-video-loop' ),
+-					backgroundVideoMuted = slide.hasAttribute( 'data-background-video-muted' );
++				let backgroundImage = backgrounds.getAttribute( slide, 'data-background-image' ),
++					backgroundVideo = backgrounds.getAttribute( slide, 'data-background-video' ),
++					backgroundVideoLoop = backgrounds.getAttributeElement( slide, 'data-background-video-loop' ).hasAttribute( 'data-background-video-loop' ),
++					backgroundVideoMuted = backgrounds.getAttributeElement( slide, 'data-background-video-muted' ).hasAttribute( 'data-background-video-muted' );
+ 
+ 				// Images
+ 				if( backgroundImage ) {
+diff --git a/test/test-default-backgrounds.html b/test/test-default-backgrounds.html
+new file mode 100644
+index 0000000000000000000000000000000000000000..fe13f0d542d55b8de21b48371c3d2cbf366f69fa
+--- /dev/null
++++ b/test/test-default-backgrounds.html
+@@ -0,0 +1,96 @@
++<!doctype html>
++<html lang="en">
++
++	<head>
++		<meta charset="utf-8">
++
++		<title>reveal.js - Test Default Backgrounds</title>
++	</head>
++
++	<body style="overflow: auto;">
++
++		<div id="qunit"></div>
++		<div id="qunit-fixture"></div>
++
++		<div class="reveal" style="display: none;">
++
++			<div class="slides" data-background-color="#123456" data-background-image="examples/assets/image1.png" data-background-size="contain">
++
++				<section>1</section>
++				<section data-background-color="#abcdef">2</section>
++				<section>
++					<section>3.1</section>
++					<section data-background-transition="zoom">3.2</section>
++				</section>
++
++			</div>
++
++		</div>
++
++		<script type="module">
++			import 'reveal.css';
++			import 'qunit/qunit/qunit.css';
++			import QUnit from 'qunit';
++			import Reveal from 'reveal.js';
++
++			QUnit.config.testTimeout = 30000;
++			QUnit.config.autostart = false;
++
++			Reveal.initialize({ viewDistance: 3 }).then( () => {
++
++				QUnit.module( 'Default Backgrounds' );
++
++				QUnit.test( 'Background attributes on .slides apply to slides without a background', function( assert ) {
++
++					// Media is loaded lazily, visit the last slide to load all
++					Reveal.slide( 2, 1 );
++
++					[ Reveal.getSlideBackground( 0 ), Reveal.getSlideBackground( 2, 0 ), Reveal.getSlideBackground( 2, 1 ) ].forEach( ( background, i ) => {
++						assert.strictEqual( background.style.backgroundColor, 'rgb(18, 52, 86)', 'default color on background ' + i );
++						assert.strictEqual( background.getAttribute( 'data-background-size' ), 'contain', 'default size on background ' + i );
++						assert.ok( background.querySelector( '.slide-background-content' ).style.backgroundImage.indexOf( 'examples/assets/image1.png' ) !== -1, 'default image on background ' + i );
++					} );
++
++					assert.ok( Reveal.getSlide( 0 ).classList.contains( 'has-dark-background' ), 'contrast class from the default color' );
++
++				});
++
++				QUnit.test( 'A slide with a background of its own keeps only its own', function( assert ) {
++
++					const background = Reveal.getSlideBackground( 1 );
++					assert.strictEqual( background.style.backgroundColor, 'rgb(171, 205, 239)', 'own color' );
++					assert.strictEqual( background.querySelector( '.slide-background-content' ).style.backgroundImage, '', 'no default image' );
++					assert.strictEqual( background.hasAttribute( 'data-background-size' ), false, 'no default size' );
++
++				});
++
++				QUnit.test( 'Slide attributes override single defaults', function( assert ) {
++
++					assert.strictEqual( Reveal.getSlideBackground( 2, 1 ).getAttribute( 'data-background-transition' ), 'zoom', 'own transition' );
++					assert.strictEqual( Reveal.getSlideBackground( 0 ).getAttribute( 'data-background-hash' ), Reveal.getSlideBackground( 2, 0 ).getAttribute( 'data-background-hash' ), 'equal defaults share a hash' );
++					assert.strictEqual( Reveal.getSlideBackground( 2 ).style.backgroundColor, '', 'the vertical stack itself has no background' );
++
++				});
++
++				QUnit.test( 'Changing the defaults and syncing updates the slides', function( assert ) {
++
++					const slides = Reveal.getSlidesElement();
++					slides.setAttribute( 'data-background-color', '#ff0000' );
++					Reveal.sync();
++					assert.strictEqual( Reveal.getSlideBackground( 0 ).style.backgroundColor, 'rgb(255, 0, 0)', 'new default color' );
++					assert.strictEqual( Reveal.getSlideBackground( 1 ).style.backgroundColor, 'rgb(171, 205, 239)', 'own color kept' );
++
++					[ 'data-background-color', 'data-background-image', 'data-background-size' ].forEach( name => slides.removeAttribute( name ) );
++					Reveal.sync();
++					assert.strictEqual( Reveal.getSlideBackground( 0 ).style.backgroundColor, '', 'no default once removed' );
++					assert.strictEqual( Reveal.getSlideBackground( 0 ).hasAttribute( 'data-background-hash' ), false, 'no background once removed' );
++
++				});
++
++				QUnit.start();
++
++			} );
++		</script>
++
++	</body>
++</html>
