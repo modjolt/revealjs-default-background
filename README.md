@@ -5,7 +5,7 @@
 
 **Official ModJolt mod.** Not endorsed by the reveal.js project.
 
-**Runs on macOS.** Its checks need a browser, so they do not run on a Mac: ModJolt adds the mod and marks it NOT CHECKED ON THIS MAC. It also runs on Linux. The checks ran in a Debian virtual machine, not on hardware.
+**Runs on macOS.** Its checks need a browser, so they do not run on a Mac: ModJolt adds the mod and marks it NOT CHECKED ON THIS MAC. It also runs on Linux. Checked on Debian, in a virtual machine.
 
 ![reveal.js overview of a demo deck: every slide has the deck's default dark blue background except one slide with its own yellow colour, including both slides of a vertical stack](images/overview.png)
 
@@ -40,7 +40,7 @@ Any `data-background-*` on `.slides` (colour, image, gradient, video, iframe and
 | | Application runtime | Check record |
 |---|---|---|
 | macOS | Native. Installed, built and the feature tried on a Mac, 2026-12-15, with ModJolt 0.4.0-rc.6. | Its checks need a browser and do not run on a Mac when you add the mod. See Linux. |
-| Linux | The app runs on Linux. | Debian 13 virtual machine, not hardware. Date not recorded. Code: reveal.js 6.0.2, mod tree `4e6c3cc891eec5d57024b8873ec45ae3be43c334`. Evidence: `default-background/images/overview.png` in that tree. Checks: `slides-default-background` and `stock-unchanged`. |
+| Linux | The app runs on Linux. | Debian 13 virtual machine. Code: reveal.js 6.0.2, mod tree `4e6c3cc891eec5d57024b8873ec45ae3be43c334`. Evidence: `default-background/images/overview.png` in that tree. Checks: `slides-default-background` and `stock-unchanged`. |
 
 Checked with Node.js 22. Builds the app before its checks.
 
