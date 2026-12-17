@@ -5,8 +5,6 @@
 
 **Official ModJolt mod.** Not endorsed by the reveal.js project.
 
-**Runs on macOS.** Its checks need a browser, so they do not run on a Mac: ModJolt adds the mod and marks it NOT CHECKED ON THIS MAC. It also runs on Linux. Checked on Debian, in a virtual machine.
-
 ![reveal.js overview of a demo deck: every slide has the deck's default dark blue background except one slide with its own yellow colour, including both slides of a vertical stack](images/overview.png)
 
 Set a background once on `.slides` in [reveal.js](https://github.com/hakimel/reveal.js) **6.0.2** and every slide gets it, instead of repeating `data-background-*` on each section. A slide with its own background still wins.
@@ -14,6 +12,8 @@ Set a background once on `.slides` in [reveal.js](https://github.com/hakimel/rev
 **Asked for in** [reveal.js #1227](https://github.com/hakimel/reveal.js/issues/1227) ([our answer](https://github.com/hakimel/reveal.js/issues/1227#issuecomment-7659888620)).
 
 ## Install
+
+**Runs on macOS.** Its checks need a browser, so they do not run on a Mac: ModJolt adds the mod and marks it NOT CHECKED ON THIS MAC. It also runs on Linux. Checked on Debian, in a virtual machine.
 
 **1.** Once, in Claude Code:
 
