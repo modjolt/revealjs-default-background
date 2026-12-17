@@ -11,6 +11,8 @@
 
 Set a background once on `.slides` in [reveal.js](https://github.com/hakimel/reveal.js) **6.0.2** and every slide gets it, instead of repeating `data-background-*` on each section. A slide with its own background still wins.
 
+**Asked for in** [reveal.js #1227](https://github.com/hakimel/reveal.js/issues/1227) ([our answer](https://github.com/hakimel/reveal.js/issues/1227#issuecomment-7659888620)).
+
 ## Install
 
 **1.** Once, in Claude Code:
