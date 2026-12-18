@@ -3,7 +3,7 @@
 <!-- modjolt:generated start -->
 <img src="images/modjolt-mark.png" alt="ModJolt" width="160">
 
-**Official ModJolt mod.** Not endorsed by the reveal.js project.
+**Official [ModJolt](https://github.com/modjolt/modjolt) mod.** ModJolt: you describe the feature you want in an app, Claude Code builds it, and ModJolt keeps it working when the app updates. Not endorsed by the reveal.js project.
 
 ![reveal.js overview of a demo deck: every slide has the deck's default dark blue background except one slide with its own yellow colour, including both slides of a vertical stack](images/overview.png)
 
